@@ -558,18 +558,19 @@
             transform: scale(1.03);
         }
 
+        /* Sold & Reserved tiles remain clickable for Admin/Sub-Admin inspection */
         .seat-tile.sold {
             background: #dc2626;
             border-color: #b91c1c;
             color: #ffffff;
-            cursor: not-allowed;
+            cursor: pointer;
         }
 
         .seat-tile.reserved {
             background: #d97706;
             border-color: #b45309;
             color: #ffffff;
-            cursor: not-allowed;
+            cursor: pointer;
         }
 
         .seat-tile.selected {
@@ -673,6 +674,28 @@
             color: #111827;
         }
 
+        /* Shohoz-style Sold Ticket Slip Card */
+        .sold-ticket-sheet {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 16px;
+            color: #111827;
+        }
+
+        .sold-ticket-3col {
+            display: grid;
+            grid-template-columns: 0.9fr 1.35fr 0.9fr;
+            gap: 12px;
+            align-items: start;
+        }
+
+        @media (max-width: 700px) {
+            .sold-ticket-3col {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media print {
             body * {
                 visibility: hidden;
@@ -725,7 +748,6 @@
     <!-- PORTAL A: USER PORTAL (DEFAULT VIEW)                                  -->
     <!-- ===================================================================== -->
     <div id="portal-shell-user">
-        <!-- Top Navigation Bar -->
         <header class="bgz-header">
             <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
                 <div id="header-brand-home" class="inline-flex items-center gap-2.5 cursor-pointer">
@@ -755,7 +777,6 @@
             </div>
         </header>
 
-        <!-- Slide-Out Menu Drawer -->
         <div id="drawer-backdrop" class="drawer-backdrop"></div>
         <aside id="drawer-panel" class="drawer-panel" aria-label="নেভিগেশন মেনু">
             <div>
@@ -816,7 +837,6 @@
             </div>
         </aside>
 
-        <!-- Main Content -->
         <main class="max-w-5xl mx-auto px-3.5 sm:px-4 pt-4 pb-16">
             <div class="flex flex-wrap items-center gap-2 mb-4">
                 <button type="button" id="nav-tab-home" class="section-nav-btn active">
@@ -834,12 +854,10 @@
                 </button>
             </div>
 
-            <!-- 1. HOME: TOUR & T-SHIRT EVENT CARDS GRID -->
             <section id="view-home">
                 <div id="bgz-events-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
-            <!-- 2. MAILBOX / NOTICE BOX -->
             <section id="view-mailbox" style="display: none;">
                 <div class="shohoz-card">
                     <div class="pb-3 mb-3 border-b border-slate-200">
@@ -854,7 +872,6 @@
                 </div>
             </section>
 
-            <!-- 3. CONTACT US -->
             <section id="view-contact" style="display: none;">
                 <div class="shohoz-card">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -880,7 +897,7 @@
             </section>
         </main>
 
-        <!-- USER MODAL 1: BOOKING MODAL (SEATS / T-SHIRT + PAYMENT + SLIP) -->
+        <!-- USER MODAL 1: BOOKING MODAL -->
         <div id="user-booking-modal" class="modal-overlay" role="dialog" aria-modal="true">
             <div class="modal-dialog-box">
                 <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
@@ -892,7 +909,6 @@
                 </div>
 
                 <form id="user-booking-form" novalidate>
-                    <!-- Tour 2x2 Seat Matrix -->
                     <div id="ubm-seat-section" class="mb-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <span class="text-xs font-extrabold text-slate-800">সিট নির্বাচন করুন (2+2 Layout, A1 - J4)</span>
@@ -906,7 +922,6 @@
                         <div id="ubm-seat-grid" class="bg-slate-50 border border-slate-200 rounded-xl p-3 max-w-sm mx-auto"></div>
                     </div>
 
-                    <!-- T-Shirt Size & Qty Section -->
                     <div id="ubm-tshirt-section" style="display: none;" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 bg-slate-50 border border-slate-200 rounded-xl p-3">
                         <div>
                             <label class="input-lbl" for="ubm-ts-size">টি-শার্ট সাইজ *</label>
@@ -924,7 +939,6 @@
                         </div>
                     </div>
 
-                    <!-- Boarding, Dropping & Counter Selection -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
                         <div>
                             <label class="input-lbl" for="ubm-boarding">বোর্ডিং পয়েন্ট *</label>
@@ -940,7 +954,6 @@
                         </div>
                     </div>
 
-                    <!-- Passenger Info -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                         <div>
                             <label class="input-lbl" for="ubm-name">যাত্রীর নাম *</label>
@@ -952,7 +965,6 @@
                         </div>
                     </div>
 
-                    <!-- Payment Method & Admin Configured Numbers -->
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                             <span class="text-xs font-black text-slate-800">পেমেন্ট তথ্য (Send Money করুন)</span>
@@ -1013,10 +1025,9 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- PORTAL B: OPERATOR & SUPER ADMIN PORTAL (EXACT PRESERVED)             -->
+    <!-- PORTAL B: OPERATOR & SUPER ADMIN PORTAL                               -->
     <!-- ===================================================================== -->
     <div id="portal-shell-admin" style="display: none;">
-        <!-- Top Header Bar -->
         <header class="op-topbar">
             <div class="max-w-6xl mx-auto px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
@@ -1049,7 +1060,7 @@
             </div>
         </header>
 
-        <!-- LOGIN VIEW (Super Admin: 01903325269 / 1230, or Sub-Admin credentials) -->
+        <!-- LOGIN VIEW -->
         <section id="op-login-view" class="max-w-md mx-auto px-4 pt-10 pb-16">
             <div class="panel-box border-t-4 border-t-emerald-600">
                 <div class="text-center mb-5">
@@ -1082,8 +1093,6 @@
 
         <!-- MAIN OPERATOR PORTAL WORKSPACE -->
         <main id="op-workspace-view" style="display: none;" class="max-w-6xl mx-auto px-3.5 sm:px-4 pt-4 pb-16">
-
-            <!-- Navigation Tabs -->
             <div class="flex flex-wrap items-center gap-2 mb-3.5">
                 <button type="button" class="op-nav-tab active" data-tab="tab-trips">
                     <span>🚌</span>
@@ -1183,7 +1192,6 @@
 
                     <form id="op-payment-cfg-form" novalidate>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                            <!-- bKash -->
                             <div class="p-4 rounded-lg border border-pink-200 bg-pink-50/40">
                                 <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-pink-200">
                                     <span class="text-sm font-black text-pink-700">বিকাশ (bKash)</span>
@@ -1204,7 +1212,6 @@
                                 </div>
                             </div>
 
-                            <!-- Nagad -->
                             <div class="p-4 rounded-lg border border-orange-200 bg-orange-50/40">
                                 <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-orange-200">
                                     <span class="text-sm font-black text-orange-700">নগদ (Nagad)</span>
@@ -1428,6 +1435,9 @@
                             <div id="sm-res-num" class="text-base font-black text-gray-900">0</div>
                         </div>
                     </div>
+                    <div class="text-[11px] font-semibold text-gray-700 mt-1.5">
+                        Sold / Reserved সিটে ক্লিক করলে যাত্রীর তথ্য ও Print/PDF টিকিট দেখা যাবে।
+                    </div>
                     <button type="button" id="btn-refresh-seat-map" class="btn-op-challan mt-2 text-[11px] py-1 px-2.5">
                         ↻ Refresh
                     </button>
@@ -1442,8 +1452,8 @@
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-gray-700">
                         <div><span class="legend-dot border border-gray-400 bg-white"></span>Available</div>
-                        <div><span class="legend-dot bg-red-600"></span>Occupied / Sold</div>
-                        <div><span class="legend-dot bg-amber-600"></span>Reserved</div>
+                        <div><span class="legend-dot bg-red-600"></span>Occupied / Sold (Click to View)</div>
+                        <div><span class="legend-dot bg-amber-600"></span>Reserved (Click to View)</div>
                         <div><span class="legend-dot bg-[#68b847]"></span>Selected</div>
                         <div><span class="legend-dot bg-pink-400"></span>Female Reserve</div>
                         <div><span class="legend-dot bg-blue-600"></span>VIP Reserve</div>
@@ -1562,7 +1572,7 @@
             </div>
         </div>
 
-        <!-- OPERATOR MODAL 3: EVENT CHALLAN / E-TICKET EXPORT MODAL -->
+        <!-- OPERATOR MODAL 3: EVENT CHALLAN / SOLD SEAT TICKET EXPORT MODAL -->
         <div id="op-export-modal" class="op-modal-bg" role="dialog" aria-modal="true">
             <div class="op-modal-card">
                 <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-200">
@@ -1582,7 +1592,6 @@
         (function () {
             'use strict';
 
-            // Unified Shared Storage Keys
             const CENTRAL_KEY = 'bgz_central_state_v1';
             const LEGACY_USER_KEY = 'BGZ_USER_PORTAL_DATA_V1';
             const STAFF_KEY = 'BGZ_OPERATOR_STAFF_AUTH_V1';
@@ -1735,7 +1744,6 @@
             let selectedSeatsList = [];
             let approveTargetId = null;
 
-            // User Portal State
             let userBookingEvId = null;
             let userSelectedSeats = [];
             let userSelectedPayMethod = 'bKash';
@@ -1870,7 +1878,131 @@
             }
 
             // =================================================================
-            // PORTAL SWITCHER (USER PORTAL <-> ADMIN / OPERATOR PORTAL)
+            // SOLD / RESERVED SEAT INSPECTION & PRINT/PDF TICKET FOR ADMINS
+            // =================================================================
+            function openSoldSeatTicketModal(ev, seatCode, seatState) {
+                if (!currentStaff) {
+                    return toast('শুধুমাত্র লগইনকৃত অ্যাডমিন বা সাব-অ্যাডমিন সোল্ড সিটের তথ্য দেখতে পারবেন।', true);
+                }
+
+                const matchedBooking = (state.bookings || [])
+                    .slice()
+                    .reverse()
+                    .find(b =>
+                        Number(b.eventId) === Number(ev.id)
+                        && b.category === 'tour'
+                        && b.status !== 'Rejected'
+                        && Array.isArray(b.seats)
+                        && b.seats.includes(seatCode)
+                    );
+
+                const routeParts = String(ev.route || 'Gabtoli - Destination').split('-').map(s => s.trim()).filter(Boolean);
+                const fromPlace = routeParts[0] || 'Gabtoli';
+                const toPlace = routeParts[routeParts.length - 1] || 'Destination';
+
+                const seatFare = Number(ev.fare || 0);
+                const passengerName = matchedBooking?.passengerName || `Passenger (${seatCode})`;
+                const passengerPhone = matchedBooking?.passengerPhone || '01903325269';
+                const journeyDate = TRIP_DATES[dateIdx] || '02 Dec 2026';
+                const depTime = ev.depTime || '09:30 PM';
+                const repTime = '30 Min Before Dep.';
+                const seatCount = matchedBooking?.seats?.length || 1;
+                const totalFare = matchedBooking?.totalAmount || (seatFare * seatCount);
+                const pnrCode = matchedBooking?.slipCode || `BGZ-${ev.id}-${seatCode}`;
+                const boarding = matchedBooking?.boardingPoint || (ev.boardingPoints && ev.boardingPoints[0]) || fromPlace;
+                const dropping = matchedBooking?.droppingPoint || (ev.droppingPoints && ev.droppingPoints[0]) || toPlace;
+                const issuedOn = matchedBooking?.issuedDate || matchedBooking?.createdAt || nowFormatted();
+                const issuedBy = matchedBooking?.issuedByMaster || ev.supervisor || currentStaff.name;
+                const serialNo = String(matchedBooking?.id || `${ev.id}${seatCode.charCodeAt(0)}`).slice(-6);
+                const ticketStatus = seatState === 'sold' ? 'Ticket Status: Sold and Active' : 'Ticket Status: Reserved';
+
+                document.getElementById('op-export-title').textContent = `Seat [${seatCode}] — Passenger Ticket & Print/PDF`;
+                document.getElementById('export-print-area').innerHTML = `
+                    <div class="sold-ticket-sheet">
+                        <div class="text-center text-xs font-black text-gray-800 pb-2 mb-3 border-b border-gray-300">
+                            ${ticketStatus} • Seat <span class="text-emerald-700">[${seatCode}]</span>
+                        </div>
+
+                        <div class="sold-ticket-3col text-[11.5px] leading-relaxed text-gray-800">
+                            <!-- Left Counter Copy -->
+                            <div class="p-2.5 rounded border border-dashed border-gray-300 bg-gray-50/70">
+                                <div class="font-black text-gray-900 mb-1">Counter Copy</div>
+                                <div><strong>Name:</strong> ${passengerName}</div>
+                                <div><strong>Mobile:</strong> ${passengerPhone}</div>
+                                <div><strong>Coach:</strong> ${ev.coachNo}</div>
+                                <div><strong>Seats:</strong> [${seatCode}]</div>
+                                <div><strong>Journey Date:</strong> ${journeyDate}</div>
+                                <div><strong>Departure:</strong> ${depTime}</div>
+                                <div><strong>Seat Fare:</strong> TK. ${seatFare.toFixed(2)}</div>
+                                <div><strong>Total Fare:</strong> TK. ${Number(totalFare).toFixed(2)}</div>
+                                <div><strong>PNR:</strong> ${pnrCode}</div>
+                                <div><strong>From:</strong> ${fromPlace}</div>
+                                <div><strong>To:</strong> ${toPlace}</div>
+                                <div><strong>Boarding:</strong> ${boarding}</div>
+                                <div><strong>Dropping:</strong> ${dropping}</div>
+                                <div><strong>Issued On:</strong> ${issuedOn}</div>
+                                <div><strong>Issued By:</strong> ${issuedBy}</div>
+                                <div><strong>Serial No:</strong> ${serialNo}</div>
+                            </div>
+
+                            <!-- Center Passenger Ticket -->
+                            <div class="p-3 rounded border border-gray-300 bg-white">
+                                <div class="flex items-start justify-between gap-2 pb-2 mb-2 border-b border-gray-200">
+                                    <div>
+                                        <div><strong>Name:</strong> <span class="text-sm font-black text-gray-900">${passengerName}</span></div>
+                                        <div><strong>Coach:</strong> <span class="font-bold">${ev.coachNo}</span></div>
+                                        <div><strong>Departure Time:</strong> 🕒 ${depTime}</div>
+                                        <div><strong>Seat Fare:</strong> TK. ${seatFare.toFixed(2)}</div>
+                                        <div><strong>Seats:</strong> <strong class="text-emerald-700">[${seatCode}]</strong></div>
+                                        <div><strong>From:</strong> ${fromPlace}</div>
+                                        <div><strong>Boarding:</strong> ${boarding}</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div><strong>PNR:</strong> <span class="font-bold">${pnrCode}</span></div>
+                                        <div><strong>Journey Date:</strong> ${journeyDate}</div>
+                                        <div><strong>Reporting Time:</strong> 🕒 ${repTime}</div>
+                                        <div><strong>Total Fare:</strong> TK. ${Number(totalFare).toFixed(2)}</div>
+                                        <div><strong>To:</strong> ${toPlace}</div>
+                                        <div><strong>Dropping:</strong> ${dropping}</div>
+                                    </div>
+                                </div>
+                                <div class="text-center text-[11px] font-bold text-gray-700 py-1.5 px-2 rounded bg-gray-50 border border-gray-200">
+                                    Buses of Gabtoli Zone (BGZ) • Helpline: 01903325269
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-gray-200 flex flex-wrap justify-between text-[11px] text-gray-600">
+                                    <span><strong>Issued On:</strong> ${issuedOn}</span>
+                                    <span><strong>Issued By:</strong> ${issuedBy}</span>
+                                </div>
+                            </div>
+
+                            <!-- Right Supervisor Copy -->
+                            <div class="p-2.5 rounded border border-dashed border-gray-300 bg-gray-50/70">
+                                <div class="font-black text-gray-900 mb-1">Supervisor Copy</div>
+                                <div><strong>Name:</strong> ${passengerName}</div>
+                                <div><strong>Mobile:</strong> ${passengerPhone}</div>
+                                <div><strong>Coach:</strong> ${ev.coachNo}</div>
+                                <div><strong>Seats:</strong> [${seatCode}]</div>
+                                <div><strong>Journey Date:</strong> ${journeyDate}</div>
+                                <div><strong>Departure:</strong> ${depTime}</div>
+                                <div><strong>Seat Fare:</strong> TK. ${seatFare.toFixed(2)}</div>
+                                <div><strong>Total Fare:</strong> TK. ${Number(totalFare).toFixed(2)}</div>
+                                <div><strong>PNR:</strong> ${pnrCode}</div>
+                                <div><strong>From:</strong> ${fromPlace}</div>
+                                <div><strong>To:</strong> ${toPlace}</div>
+                                <div><strong>Boarding:</strong> ${boarding}</div>
+                                <div><strong>Dropping:</strong> ${dropping}</div>
+                                <div><strong>Issued On:</strong> ${issuedOn}</div>
+                                <div><strong>Issued By:</strong> ${issuedBy}</div>
+                                <div><strong>Serial No:</strong> ${serialNo}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('op-export-modal').style.display = 'flex';
+            }
+
+            // =================================================================
+            // PORTAL SWITCHER
             // =================================================================
             function openAdminPortalShell() {
                 closeDrawer();
@@ -2013,7 +2145,6 @@
                 document.getElementById('ubm-dropping').innerHTML =
                     (ev.droppingPoints || ['Destination']).map(p => `<option value="${p}">${p}</option>`).join('');
 
-                // Populate counters from staffList or default
                 const counters = Array.from(new Set(
                     (staffList || []).map(s => s.counter).filter(Boolean).concat(['Gabtoli Counter 1', 'Gabtoli Head Counter'])
                 ));
@@ -2258,7 +2389,7 @@
             }
 
             // =================================================================
-            // PORTAL B: OPERATOR & SUPER ADMIN LOGIC (EXACT PRESERVED)
+            // PORTAL B: OPERATOR & SUPER ADMIN LOGIC
             // =================================================================
             function canStaffAccessBooking(booking) {
                 if (!currentStaff) return false;
@@ -2681,16 +2812,22 @@
                     group.forEach((code, idx) => {
                         let cls = 'seat-tile';
                         let disabledAttr = '';
+                        let dataAttr = `data-pick-2x2="${code}"`;
+                        let titleAttr = `title="Available Seat ${code}"`;
+
                         if (sold.has(code)) {
                             cls += ' sold';
-                            disabledAttr = 'disabled';
+                            dataAttr = `data-inspect-seat="${code}" data-seat-state="sold"`;
+                            titleAttr = `title="Sold Seat ${code} — Click to view passenger & Print/PDF"`;
                         } else if (reserved.has(code)) {
                             cls += ' reserved';
-                            disabledAttr = 'disabled';
+                            dataAttr = `data-inspect-seat="${code}" data-seat-state="reserved"`;
+                            titleAttr = `title="Reserved Seat ${code} — Click to view passenger & Print/PDF"`;
                         } else if (selectedSeatsList.includes(code)) {
                             cls += ' selected';
                         }
-                        html += `<button type="button" class="${cls}" data-pick-2x2="${code}" ${disabledAttr}>${code}</button>`;
+
+                        html += `<button type="button" class="${cls}" ${dataAttr} ${titleAttr} ${disabledAttr}>${code}</button>`;
                         if (idx === 1) {
                             html += `<div class="text-center text-xs text-gray-300 font-bold">|</div>`;
                         }
@@ -3127,15 +3264,12 @@
             // =================================================================
             document.addEventListener('DOMContentLoaded', function () {
                 try {
-                    // Initial User Portal Render
                     renderUserPortalAll();
 
-                    // Portal Switch Buttons
                     document.getElementById('btn-switch-to-admin').addEventListener('click', openAdminPortalShell);
                     document.getElementById('drawer-admin-login').addEventListener('click', openAdminPortalShell);
                     document.getElementById('btn-back-to-user-portal').addEventListener('click', openUserPortalShell);
 
-                    // User Portal Navigation & Drawer
                     document.getElementById('drawer-open-btn').addEventListener('click', openDrawer);
                     document.getElementById('drawer-close-btn').addEventListener('click', closeDrawer);
                     document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
@@ -3157,7 +3291,6 @@
                     document.getElementById('drawer-copy-helpline').addEventListener('click', copyHelpline);
                     document.getElementById('contact-copy-btn').addEventListener('click', copyHelpline);
 
-                    // User Booking Modal Events
                     document.getElementById('btn-close-ubm').addEventListener('click', () => {
                         document.getElementById('user-booking-modal').style.display = 'none';
                     });
@@ -3182,7 +3315,6 @@
                     });
                     document.getElementById('user-booking-form').addEventListener('submit', handleUserBookingSubmit);
 
-                    // User Info & Doc Modals
                     document.getElementById('btn-close-uim').addEventListener('click', () => {
                         document.getElementById('user-info-modal').style.display = 'none';
                     });
@@ -3202,7 +3334,6 @@
                         }).catch(() => toast('PNG ডাউনলোড করা যায়নি।', true));
                     });
 
-                    // Operator / Admin Login & Navigation
                     document.getElementById('op-login-form').addEventListener('submit', handleLogin);
                     document.getElementById('btn-op-logout').addEventListener('click', handleLogout);
 
@@ -3238,7 +3369,6 @@
                         renderApprovalsTable();
                     });
 
-                    // Operator Seat Booking Modal Events
                     document.getElementById('btn-close-seat-modal').addEventListener('click', () => {
                         document.getElementById('op-seat-booking-modal').style.display = 'none';
                     });
@@ -3247,7 +3377,18 @@
                         render2x2SeatMatrix();
                         toast('সিট ম্যাপ রিফ্রেশ হয়েছে।');
                     });
+
+                    // Handle both Available seat selection AND Sold/Reserved seat inspection for Admins
                     document.getElementById('op-seat-grid-2x2').addEventListener('click', function (e) {
+                        const inspectTile = e.target.closest('[data-inspect-seat]');
+                        if (inspectTile) {
+                            const code = inspectTile.getAttribute('data-inspect-seat');
+                            const seatState = inspectTile.getAttribute('data-seat-state') || 'sold';
+                            const ev = (state.events || []).find(item => Number(item.id) === Number(bookingEventId));
+                            if (ev) openSoldSeatTicketModal(ev, code, seatState);
+                            return;
+                        }
+
                         const tile = e.target.closest('[data-pick-2x2]');
                         if (!tile || tile.disabled) return;
                         const code = tile.getAttribute('data-pick-2x2');
@@ -3258,9 +3399,9 @@
                         }
                         render2x2SeatMatrix();
                     });
+
                     document.getElementById('op-direct-book-form').addEventListener('submit', handleConfirmSeatBooking);
 
-                    // Operator Approve & Export Modals
                     document.getElementById('btn-close-op-approve').addEventListener('click', () => {
                         document.getElementById('op-approve-modal').style.display = 'none';
                     });
@@ -3275,16 +3416,14 @@
                         if (!area || typeof html2canvas !== 'function') return;
                         html2canvas(area, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
                             const a = document.createElement('a');
-                            a.download = `BGZ_Challan_${Date.now()}.png`;
+                            a.download = `BGZ_Ticket_${Date.now()}.png`;
                             a.href = canvas.toDataURL('image/png');
                             a.click();
                             toast('PNG ডাউনলোড হয়েছে!');
                         }).catch(() => toast('PNG ডাউনলোড করা যায়নি।', true));
                     });
 
-                    // Delegated Action Buttons (Both Portals)
                     document.addEventListener('click', function (e) {
-                        // User Portal Actions
                         const uBookBtn = e.target.closest('[data-open-ubm]');
                         if (uBookBtn) {
                             openUserBookingModal(Number(uBookBtn.getAttribute('data-open-ubm')));
@@ -3321,7 +3460,6 @@
                             return;
                         }
 
-                        // Operator / Admin Actions
                         const delEvBtn = e.target.closest('[data-del-event]');
                         if (delEvBtn) {
                             deleteEventPermanently(Number(delEvBtn.getAttribute('data-del-event')));
