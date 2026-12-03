@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
         :root {
             --bgz-green: #16a34a;
@@ -558,7 +559,6 @@
             transform: scale(1.03);
         }
 
-        /* Sold & Reserved tiles remain clickable for Admin/Sub-Admin inspection */
         .seat-tile.sold {
             background: #dc2626;
             border-color: #b91c1c;
@@ -674,7 +674,6 @@
             color: #111827;
         }
 
-        /* Shohoz-style Sold Ticket Slip Card */
         .sold-ticket-sheet {
             background: #ffffff;
             border: 1px solid #cbd5e1;
@@ -688,6 +687,65 @@
             grid-template-columns: 0.9fr 1.35fr 0.9fr;
             gap: 12px;
             align-items: start;
+        }
+
+        /* ================= FOOD TOKEN FEATURE STYLES ================= */
+        .ft-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .ft-stat-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 11px 13px;
+            background: #f8fafc;
+        }
+
+        .ft-token-print-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .ft-token-print-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ft-coupon-card {
+            border: 1.5px dashed #334155;
+            border-radius: 8px;
+            padding: 12px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .ft-qr-box {
+            width: 84px;
+            height: 84px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 4px;
+            background: #ffffff;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ft-audit-readonly {
+            max-height: 260px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
         }
 
         @media (max-width: 700px) {
@@ -1039,7 +1097,7 @@
                             Buses of Gabtoli Zone (BGZ)
                         </div>
                         <div class="text-[11px] font-semibold text-gray-500">
-                            অপারেটর ও সুপার অ্যাডমিন পোর্টাল • User Portal Live Sync
+                            অপারেটর ও সুপার অ্যাডমিন পোর্টাল • Admin Food Token &amp; Live Sync
                         </div>
                     </div>
                 </div>
@@ -1098,6 +1156,10 @@
                     <span>🚌</span>
                     <span>Trips &amp; Booking</span>
                 </button>
+                <button type="button" class="op-nav-tab" data-tab="tab-food-tokens">
+                    <span>🍽️</span>
+                    <span>Food Tokens</span>
+                </button>
                 <button type="button" class="op-nav-tab" data-tab="tab-approvals">
                     <span>✅</span>
                     <span id="op-tab-approvals-label">কাউন্টার বুকিং রিকোয়েস্ট</span>
@@ -1141,6 +1203,186 @@
                 </div>
 
                 <div id="operator-trips-container" class="space-y-3"></div>
+            </section>
+
+            <!-- TAB 2-NEW: ADMIN-ONLY FOOD TOKEN GENERATOR, QR SCANNER & AUDIT TRAIL -->
+            <section id="tab-food-tokens" style="display: none;" class="space-y-4">
+                <div class="panel-box">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-200">
+                        <div>
+                            <h2 class="text-base font-black text-gray-900">
+                                খাবারের টোকেন সিস্টেম (Admin-Only Food Token Generator &amp; QR Scanner)
+                            </h2>
+                            <p class="text-xs text-gray-500 mt-0.5">
+                                শুধুমাত্র অ্যাডমিন ও কাউন্টার স্টাফদের জন্য: বাল্ক/সিঙ্গেল টোকেন তৈরি, QR স্ক্যান করে Used মার্ক, ডুপ্লিকেট অ্যালার্ট এবং কোন অ্যাডমিন ইস্যু/স্ক্যান করেছে তার পূর্ণ অডিট লগ।
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="btn-ft-print-batch" class="btn-op-challan text-xs">
+                                🖨️ Print / PNG টোকেন শিট
+                            </button>
+                            <button type="button" id="btn-ft-export-csv" class="btn-op-book text-xs">
+                                ⬇ CSV রিপোর্ট
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Food Token Stats -->
+                    <div class="ft-stat-grid">
+                        <div class="ft-stat-card">
+                            <div class="text-[11px] font-bold text-gray-500">মোট ইস্যুকৃত (Issued)</div>
+                            <div id="ft-stat-total" class="text-lg font-black text-gray-900 mt-0.5">0</div>
+                        </div>
+                        <div class="ft-stat-card">
+                            <div class="text-[11px] font-bold text-emerald-700">সক্রিয় (Active)</div>
+                            <div id="ft-stat-active" class="text-lg font-black text-emerald-700 mt-0.5">0</div>
+                        </div>
+                        <div class="ft-stat-card">
+                            <div class="text-[11px] font-bold text-blue-700">ব্যবহৃত (Used)</div>
+                            <div id="ft-stat-used" class="text-lg font-black text-blue-700 mt-0.5">0</div>
+                        </div>
+                        <div class="ft-stat-card">
+                            <div class="text-[11px] font-bold text-red-700">বাতিল (Void)</div>
+                            <div id="ft-stat-void" class="text-lg font-black text-red-700 mt-0.5">0</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Bulk / Single Token Generator -->
+                        <div class="p-4 rounded-lg border border-emerald-200 bg-emerald-50/30">
+                            <h3 class="text-sm font-black text-gray-900 pb-2 mb-3 border-b border-emerald-200">
+                                + সিঙ্গেল ও বাল্ক ফুড টোকেন জেনারেটর
+                            </h3>
+                            <form id="ft-generate-form" novalidate>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+                                    <div>
+                                        <label class="inp-label" for="ft-meal-type">খাবারের স্লট / ধরন *</label>
+                                        <select id="ft-meal-type" class="inp-select">
+                                            <option value="Breakfast">সকালের নাস্তা (Breakfast)</option>
+                                            <option value="Lunch" selected>দুপুরের খাবার (Lunch)</option>
+                                            <option value="Snacks">স্ন্যাকস (Snacks)</option>
+                                            <option value="Dinner">রাতের খাবার (Dinner)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="inp-label" for="ft-qty">টোকেন সংখ্যা (1 - 200) *</label>
+                                        <input type="number" id="ft-qty" class="inp-field" min="1" max="200" value="10" required>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+                                    <div>
+                                        <label class="inp-label" for="ft-prefix">কোড প্রিফিক্স *</label>
+                                        <input type="text" id="ft-prefix" class="inp-field" value="BGZ-LUNCH" required>
+                                    </div>
+                                    <div>
+                                        <label class="inp-label" for="ft-valid-date">বৈধ তারিখ ও সময় *</label>
+                                        <input type="text" id="ft-valid-date" class="inp-field" value="27 Nov 2026 (12:30 PM - 02:30 PM)" required>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                                    <div>
+                                        <label class="inp-label" for="ft-event-label">ইভেন্ট / কোচ / মেনু নোট</label>
+                                        <input type="text" id="ft-event-label" class="inp-field" placeholder="যেমন: 503-COX-AC / কাচ্চি প্যাকেট">
+                                    </div>
+                                    <div>
+                                        <label class="inp-label" for="ft-holder-label">প্রাপক / টেবিল / গ্রুপ (ঐচ্ছিক)</label>
+                                        <input type="text" id="ft-holder-label" class="inp-field" placeholder="সিঙ্গেল টোকেনের ক্ষেত্রে নাম বা কোচ">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn-op-book w-full justify-center py-2 text-xs sm:text-sm">
+                                    ✓ টোকেন ও QR কোড তৈরি করুন
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Live QR Scanner & Manual Code Verifier -->
+                        <div class="p-4 rounded-lg border border-sky-200 bg-sky-50/30">
+                            <div class="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-sky-200">
+                                <h3 class="text-sm font-black text-gray-900">
+                                    📷 QR কোড স্ক্যানার ও ম্যানুয়াল ভেরিফিকেশন
+                                </h3>
+                                <div class="flex gap-1.5">
+                                    <button type="button" id="btn-ft-cam-start" class="btn-op-book text-xs py-1 px-2.5">ক্যামেরা চালু</button>
+                                    <button type="button" id="btn-ft-cam-stop" class="date-nav-btn text-xs py-1 px-2">বন্ধ</button>
+                                </div>
+                            </div>
+
+                            <div id="ft-qr-reader" class="mb-2.5 rounded overflow-hidden border border-gray-300 bg-white" style="min-height: 60px;"></div>
+
+                            <form id="ft-verify-form" class="flex gap-2 mb-2.5" novalidate>
+                                <input type="text" id="ft-verify-code" class="inp-field" placeholder="QR স্ক্যান করুন বা টোকেন কোড লিখুন (যেমন: BGZ-LUNCH-0001)" required>
+                                <button type="submit" class="btn-op-book text-xs px-4 whitespace-nowrap">
+                                    Redeem / Verify
+                                </button>
+                            </form>
+
+                            <div id="ft-scan-feedback" class="p-2.5 rounded-md border border-gray-200 bg-white text-xs font-bold text-gray-700">
+                                স্ক্যান বা কোড ভেরিফাই করলে স্ট্যাটাস ও ডুপ্লিকেট সতর্কতা এখানে দেখাবে।
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin-Wise Summary & Filter + Token Table -->
+                <div class="panel-box">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-200">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black text-gray-900">
+                                ইস্যুকৃত টোকেন তালিকা ও অ্যাডমিন-ভিত্তিক ফিল্টার (Issued By / Redeemed By)
+                            </h3>
+                            <p class="text-xs text-gray-500">
+                                কোন অ্যাডমিন কয়টি টোকেন ইস্যু করেছেন এবং কে কখন ব্যবহার/বাতিল করেছেন তা এখান থেকে ট্র্যাক করুন।
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="ft-filter-admin" class="inp-select text-xs py-1.5 px-2.5 w-auto">
+                                <option value="__ALL__">সকল অ্যাডমিন (Issued By)</option>
+                            </select>
+                            <select id="ft-filter-meal" class="inp-select text-xs py-1.5 px-2.5 w-auto">
+                                <option value="__ALL__">সকল মিল স্লট</option>
+                                <option value="Breakfast">Breakfast</option>
+                                <option value="Lunch">Lunch</option>
+                                <option value="Snacks">Snacks</option>
+                                <option value="Dinner">Dinner</option>
+                            </select>
+                            <select id="ft-filter-status" class="inp-select text-xs py-1.5 px-2.5 w-auto">
+                                <option value="__ALL__">সকল স্ট্যাটাস</option>
+                                <option value="Active">Active</option>
+                                <option value="Used">Used</option>
+                                <option value="Void">Void</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="ft-admin-summary-strip" class="mb-3 flex flex-wrap gap-2 text-xs"></div>
+
+                    <div class="overflow-x-auto">
+                        <table class="op-table">
+                            <thead>
+                                <tr>
+                                    <th>টোকেন কোড</th>
+                                    <th>মিল ও ইভেন্ট</th>
+                                    <th>Issued By &amp; সময়</th>
+                                    <th>Redeemed / Void তথ্য</th>
+                                    <th>স্ট্যাটাস</th>
+                                    <th>অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ft-tokens-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Read-Only Tamper-Proof Activity Audit Log -->
+                <div class="panel-box">
+                    <h3 class="text-sm sm:text-base font-black text-gray-900 pb-2 mb-2.5 border-b border-gray-200">
+                        🔒 Read-Only Activity Audit Log (অপরিবর্তনীয় লগ)
+                    </h3>
+                    <div id="ft-audit-log-box" class="ft-audit-readonly p-3 text-xs space-y-1.5"></div>
+                </div>
             </section>
 
             <!-- TAB 2: BOOKING APPROVALS & E-TICKET ISSUANCE -->
@@ -1572,7 +1814,7 @@
             </div>
         </div>
 
-        <!-- OPERATOR MODAL 3: EVENT CHALLAN / SOLD SEAT TICKET EXPORT MODAL -->
+        <!-- OPERATOR MODAL 3: EVENT CHALLAN / SOLD SEAT TICKET / FOOD TOKEN EXPORT MODAL -->
         <div id="op-export-modal" class="op-modal-bg" role="dialog" aria-modal="true">
             <div class="op-modal-card">
                 <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-200">
@@ -1733,6 +1975,56 @@
                         issuedCounter: null,
                         unread: false
                     }
+                ],
+                foodTokens: [
+                    {
+                        code: 'BGZ-LUNCH-0001',
+                        mealType: 'Lunch',
+                        eventLabel: '503-GABTOLI-COX-AC',
+                        holderLabel: 'Coach A Meal',
+                        validWindow: '27 Nov 2026 (12:30 PM - 02:30 PM)',
+                        issuedBy: 'BGZ Super Admin',
+                        issuedRole: 'super',
+                        issuedCounter: 'Gabtoli Head Counter',
+                        issuedAt: '27 Nov 2026, 09:00 AM',
+                        status: 'Active',
+                        redeemedBy: null,
+                        redeemedAt: null,
+                        voidedBy: null,
+                        voidedAt: null
+                    },
+                    {
+                        code: 'BGZ-LUNCH-0002',
+                        mealType: 'Lunch',
+                        eventLabel: '503-GABTOLI-COX-AC',
+                        holderLabel: 'Coach A Meal',
+                        validWindow: '27 Nov 2026 (12:30 PM - 02:30 PM)',
+                        issuedBy: 'Counter Sub-Admin',
+                        issuedRole: 'sub',
+                        issuedCounter: 'Gabtoli Counter 1',
+                        issuedAt: '27 Nov 2026, 09:15 AM',
+                        status: 'Used',
+                        redeemedBy: 'Counter Sub-Admin',
+                        redeemedAt: '27 Nov 2026, 01:10 PM',
+                        voidedBy: null,
+                        voidedAt: null
+                    }
+                ],
+                foodAuditLogs: [
+                    {
+                        id: 'log-1',
+                        at: '27 Nov 2026, 09:00 AM',
+                        actor: 'BGZ Super Admin (super)',
+                        action: 'ISSUED_BULK',
+                        detail: 'Issued Lunch token BGZ-LUNCH-0001 (Gabtoli Head Counter)'
+                    },
+                    {
+                        id: 'log-2',
+                        at: '27 Nov 2026, 01:10 PM',
+                        actor: 'Counter Sub-Admin (sub)',
+                        action: 'REDEEMED',
+                        detail: 'Marked BGZ-LUNCH-0002 as Used'
+                    }
                 ]
             };
 
@@ -1743,6 +2035,7 @@
             let bookingEventId = null;
             let selectedSeatsList = [];
             let approveTargetId = null;
+            let ftQrScannerInstance = null;
 
             let userBookingEvId = null;
             let userSelectedSeats = [];
@@ -1758,7 +2051,7 @@
                     clearTimeout(toast._timer);
                     toast._timer = setTimeout(() => {
                         el.style.display = 'none';
-                    }, 3000);
+                    }, 3200);
                 } catch (_) {}
             }
 
@@ -1843,7 +2136,13 @@
                             : structuredClone(DEFAULT_CENTRAL_STATE.events),
                         bookings: Array.isArray(parsed.bookings)
                             ? parsed.bookings
-                            : structuredClone(DEFAULT_CENTRAL_STATE.bookings)
+                            : structuredClone(DEFAULT_CENTRAL_STATE.bookings),
+                        foodTokens: Array.isArray(parsed.foodTokens)
+                            ? parsed.foodTokens
+                            : structuredClone(DEFAULT_CENTRAL_STATE.foodTokens),
+                        foodAuditLogs: Array.isArray(parsed.foodAuditLogs)
+                            ? parsed.foodAuditLogs
+                            : structuredClone(DEFAULT_CENTRAL_STATE.foodAuditLogs)
                     };
                 } catch (_) {
                     return structuredClone(DEFAULT_CENTRAL_STATE);
@@ -1875,6 +2174,364 @@
                     }
                 });
                 return set;
+            }
+
+            // =================================================================
+            // ADMIN-ONLY FOOD TOKEN SYSTEM (QR, AUDIT LOG, ADMIN FILTER, PRINT)
+            // =================================================================
+            function qrCodeImageUrl(text, sizePx) {
+                const sz = sizePx || 76;
+                return `https://api.qrserver.com/v1/create-qr-code/?size=${sz}x${sz}&data=${encodeURIComponent(String(text || ''))}`;
+            }
+
+            function appendFoodAuditLog(action, detail) {
+                if (!Array.isArray(state.foodAuditLogs)) state.foodAuditLogs = [];
+                state.foodAuditLogs.push({
+                    id: `ftlog-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    at: nowFormatted(),
+                    actor: currentStaff ? `${currentStaff.name} (${currentStaff.role})` : 'System Admin',
+                    action,
+                    detail
+                });
+            }
+
+            function handleGenerateFoodTokens(e) {
+                e.preventDefault();
+                try {
+                    if (!currentStaff) return toast('অ্যাডমিন লগইন প্রয়োজন।', true);
+
+                    const mealType = document.getElementById('ft-meal-type').value || 'Lunch';
+                    const qty = Math.min(200, Math.max(1, Number(document.getElementById('ft-qty').value || 1)));
+                    const rawPrefix = (document.getElementById('ft-prefix').value || 'BGZ-MEAL')
+                        .trim()
+                        .toUpperCase()
+                        .replace(/[^A-Z0-9-]/g, '-');
+                    const validWindow = (document.getElementById('ft-valid-date').value || '').trim() || (TRIP_DATES[dateIdx] || '27 Nov 2026');
+                    const eventLabel = (document.getElementById('ft-event-label').value || '').trim() || 'BGZ General';
+                    const holderLabel = (document.getElementById('ft-holder-label').value || '').trim() || '-';
+
+                    if (!Array.isArray(state.foodTokens)) state.foodTokens = [];
+
+                    const existingCodes = new Set(state.foodTokens.map(t => String(t.code).toUpperCase()));
+                    let seq = state.foodTokens.length + 1;
+                    const createdCodes = [];
+
+                    for (let i = 0; i < qty; i++) {
+                        let candidate = `${rawPrefix}-${String(seq).padStart(4, '0')}`;
+                        while (existingCodes.has(candidate)) {
+                            seq++;
+                            candidate = `${rawPrefix}-${String(seq).padStart(4, '0')}`;
+                        }
+                        existingCodes.add(candidate);
+                        seq++;
+
+                        state.foodTokens.push({
+                            code: candidate,
+                            mealType,
+                            eventLabel,
+                            holderLabel,
+                            validWindow,
+                            issuedBy: currentStaff.name,
+                            issuedRole: currentStaff.role,
+                            issuedCounter: currentStaff.counter || 'Gabtoli Zone',
+                            issuedAt: nowFormatted(),
+                            status: 'Active',
+                            redeemedBy: null,
+                            redeemedAt: null,
+                            voidedBy: null,
+                            voidedAt: null
+                        });
+                        createdCodes.push(candidate);
+                    }
+
+                    appendFoodAuditLog(
+                        'ISSUED_TOKENS',
+                        `Issued ${createdCodes.length}x [${mealType}] tokens (${createdCodes[0]} .. ${createdCodes[createdCodes.length - 1]}) by ${currentStaff.name}`
+                    );
+                    saveCentralState();
+                    renderFoodTokensWorkspace();
+                    toast(`${createdCodes.length}টি ফুড টোকেন (${mealType}) তৈরি হয়েছে!`);
+                } catch (_) {
+                    toast('টোকেন তৈরি করতে সমস্যা হয়েছে।', true);
+                }
+            }
+
+            function redeemFoodTokenByCode(rawCode) {
+                if (!currentStaff) return toast('অ্যাডমিন লগইন প্রয়োজন।', true);
+                const cleanCode = String(rawCode || '').trim().toUpperCase();
+                if (!cleanCode) return;
+
+                const feedback = document.getElementById('ft-scan-feedback');
+                const tok = (state.foodTokens || []).find(t => String(t.code).toUpperCase() === cleanCode);
+
+                if (!tok) {
+                    if (feedback) {
+                        feedback.className = 'p-2.5 rounded-md border border-red-300 bg-red-50 text-xs font-extrabold text-red-800';
+                        feedback.textContent = `✕ কোড "${cleanCode}" সিস্টেমে পাওয়া যায়নি!`;
+                    }
+                    return toast(`টোকেন "${cleanCode}" পাওয়া যায়নি।`, true);
+                }
+
+                if (tok.status === 'Used') {
+                    const msg = `⚠️ ডুপ্লিকেট সতর্কতা! "${tok.code}" ইতিমধ্যে ${tok.redeemedBy || 'Admin'} কর্তৃক ${tok.redeemedAt || ''} তারিখে USED মার্ক করা হয়েছে।`;
+                    if (feedback) {
+                        feedback.className = 'p-2.5 rounded-md border border-red-400 bg-red-50 text-xs font-extrabold text-red-800';
+                        feedback.textContent = msg;
+                    }
+                    appendFoodAuditLog('DUPLICATE_SCAN_BLOCKED', `Duplicate scan attempt on Used token ${tok.code}`);
+                    saveCentralState();
+                    renderFoodTokensWorkspace();
+                    return toast(msg, true);
+                }
+
+                if (tok.status === 'Void') {
+                    const msg = `⛔ বাতিল টোকেন! "${tok.code}" ইতিমধ্যে ${tok.voidedBy || 'Admin'} কর্তৃক VOID করা হয়েছে।`;
+                    if (feedback) {
+                        feedback.className = 'p-2.5 rounded-md border border-red-400 bg-red-50 text-xs font-extrabold text-red-800';
+                        feedback.textContent = msg;
+                    }
+                    return toast(msg, true);
+                }
+
+                tok.status = 'Used';
+                tok.redeemedBy = currentStaff.name;
+                tok.redeemedAt = nowFormatted();
+
+                appendFoodAuditLog('REDEEMED_TOKEN', `Redeemed ${tok.code} (${tok.mealType}) by ${currentStaff.name}`);
+                saveCentralState();
+                renderFoodTokensWorkspace();
+
+                const okMsg = `✓ সফলভাবে ভেরিফাই ও USED মার্ক হয়েছে: ${tok.code} (${tok.mealType}) • Issued by: ${tok.issuedBy}`;
+                if (feedback) {
+                    feedback.className = 'p-2.5 rounded-md border border-emerald-400 bg-emerald-50 text-xs font-extrabold text-emerald-800';
+                    feedback.textContent = okMsg;
+                }
+                toast(okMsg);
+            }
+
+            function voidFoodTokenByCode(code) {
+                if (!currentStaff) return;
+                const tok = (state.foodTokens || []).find(t => t.code === code);
+                if (!tok) return;
+                if (tok.status === 'Used') {
+                    return toast('ইতিমধ্যে ব্যবহৃত (Used) টোকেন Void করা যাবে না।', true);
+                }
+                if (tok.status === 'Void') return;
+
+                tok.status = 'Void';
+                tok.voidedBy = currentStaff.name;
+                tok.voidedAt = nowFormatted();
+
+                appendFoodAuditLog('VOIDED_TOKEN', `Voided ${tok.code} by ${currentStaff.name}`);
+                saveCentralState();
+                renderFoodTokensWorkspace();
+                toast(`টোকেন ${tok.code} বাতিল (Void) করা হয়েছে।`);
+            }
+
+            function startFoodQrCamera() {
+                try {
+                    const readerEl = document.getElementById('ft-qr-reader');
+                    if (!readerEl || typeof Html5Qrcode === 'undefined') {
+                        return toast('ক্যামেরা স্ক্যানার লোড হয়নি; ম্যানুয়াল কোড ব্যবহার করুন।', true);
+                    }
+                    if (ftQrScannerInstance) return;
+                    ftQrScannerInstance = new Html5Qrcode('ft-qr-reader');
+                    ftQrScannerInstance.start(
+                        { facingMode: 'environment' },
+                        { fps: 10, qrbox: { width: 200, height: 200 } },
+                        (decodedText) => {
+                            document.getElementById('ft-verify-code').value = decodedText;
+                            redeemFoodTokenByCode(decodedText);
+                        },
+                        () => {}
+                    ).catch(() => {
+                        ftQrScannerInstance = null;
+                        toast('ক্যামেরা অনুমতি পাওয়া যায়নি; ম্যানুয়াল কোড টাইপ করুন।', true);
+                    });
+                } catch (_) {
+                    toast('ক্যামেরা চালু করা যায়নি।', true);
+                }
+            }
+
+            function stopFoodQrCamera() {
+                try {
+                    if (ftQrScannerInstance) {
+                        ftQrScannerInstance.stop().then(() => {
+                            ftQrScannerInstance.clear();
+                            ftQrScannerInstance = null;
+                        }).catch(() => {
+                            ftQrScannerInstance = null;
+                        });
+                    }
+                } catch (_) {
+                    ftQrScannerInstance = null;
+                }
+            }
+
+            function openFoodTokenPrintSheetModal() {
+                const tokens = getFilteredFoodTokens();
+                if (!tokens.length) {
+                    return toast('প্রিন্ট করার মতো কোনো ফুড টোকেন নেই।', true);
+                }
+
+                const cardsHtml = tokens.map(t => `
+                    <div class="ft-coupon-card">
+                        <div class="text-xs leading-relaxed">
+                            <div class="text-[10px] font-black uppercase text-emerald-700">${t.mealType} Token • ${t.status}</div>
+                            <div class="text-sm font-black text-gray-900 select-all">${t.code}</div>
+                            <div class="text-gray-700"><strong>Event:</strong> ${t.eventLabel}</div>
+                            <div class="text-gray-700"><strong>Valid:</strong> ${t.validWindow}</div>
+                            <div class="text-[11px] text-gray-600 mt-1"><strong>Issued by:</strong> ${t.issuedBy} (${t.issuedAt})</div>
+                        </div>
+                        <div class="ft-qr-box">
+                            <img src="${qrCodeImageUrl(t.code, 76)}" alt="QR ${t.code}" class="w-full h-full object-contain">
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('op-export-title').textContent = `Food Token Sheet (${tokens.length} Tokens)`;
+                document.getElementById('export-print-area').innerHTML = `
+                    <div class="challan-sheet-box">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-300">
+                            <div>
+                                <div class="text-base font-black text-gray-900">Buses of Gabtoli Zone (BGZ) — Food Tokens</div>
+                                <div class="text-xs text-gray-600">Total Tokens: <strong>${tokens.length}</strong> • Printed by: <strong>${currentStaff?.name || 'Admin'}</strong></div>
+                            </div>
+                            <div class="text-xs text-gray-600">${nowFormatted()}</div>
+                        </div>
+                        <div class="ft-token-print-grid">${cardsHtml}</div>
+                    </div>
+                `;
+                document.getElementById('op-export-modal').style.display = 'flex';
+            }
+
+            function exportFoodTokensCsv() {
+                const rows = getFilteredFoodTokens();
+                if (!rows.length) return toast('এক্সপোর্ট করার মতো কোনো টোকেন নেই।', true);
+                const headers = ['Token Code', 'Meal Type', 'Event', 'Holder', 'Valid Window', 'Issued By', 'Issued Counter', 'Issued At', 'Status', 'Redeemed By', 'Redeemed At', 'Voided By', 'Voided At'];
+                const csvLines = [headers.join(',')];
+                rows.forEach(r => {
+                    const line = [
+                        r.code, r.mealType, r.eventLabel, r.holderLabel, r.validWindow,
+                        r.issuedBy, r.issuedCounter, r.issuedAt, r.status,
+                        r.redeemedBy || '', r.redeemedAt || '', r.voidedBy || '', r.voidedAt || ''
+                    ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',');
+                    csvLines.push(line);
+                });
+                const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `BGZ_Food_Tokens_${Date.now()}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                toast('CSV রিপোর্ট ডাউনলোড হয়েছে!');
+            }
+
+            function getFilteredFoodTokens() {
+                const adminFilter = document.getElementById('ft-filter-admin')?.value || '__ALL__';
+                const mealFilter = document.getElementById('ft-filter-meal')?.value || '__ALL__';
+                const statusFilter = document.getElementById('ft-filter-status')?.value || '__ALL__';
+
+                return (state.foodTokens || []).filter(t => {
+                    if (adminFilter !== '__ALL__' && String(t.issuedBy) !== adminFilter) return false;
+                    if (mealFilter !== '__ALL__' && String(t.mealType) !== mealFilter) return false;
+                    if (statusFilter !== '__ALL__' && String(t.status) !== statusFilter) return false;
+                    return true;
+                });
+            }
+
+            function renderFoodTokensWorkspace() {
+                const all = state.foodTokens || [];
+                const total = all.length;
+                const activeCount = all.filter(t => t.status === 'Active').length;
+                const usedCount = all.filter(t => t.status === 'Used').length;
+                const voidCount = all.filter(t => t.status === 'Void').length;
+
+                const sTot = document.getElementById('ft-stat-total');
+                const sAct = document.getElementById('ft-stat-active');
+                const sUsd = document.getElementById('ft-stat-used');
+                const sVod = document.getElementById('ft-stat-void');
+                if (sTot) sTot.textContent = total;
+                if (sAct) sAct.textContent = activeCount;
+                if (sUsd) sUsd.textContent = usedCount;
+                if (sVod) sVod.textContent = voidCount;
+
+                // Populate Admin Filter dropdown
+                const adminSel = document.getElementById('ft-filter-admin');
+                if (adminSel) {
+                    const prevAdmin = adminSel.value || '__ALL__';
+                    const issuers = Array.from(new Set(all.map(t => t.issuedBy).filter(Boolean)));
+                    adminSel.innerHTML = `<option value="__ALL__">সকল অ্যাডমিন (Issued By)</option>` +
+                        issuers.map(name => `<option value="${name}">${name}</option>`).join('');
+                    adminSel.value = issuers.includes(prevAdmin) ? prevAdmin : '__ALL__';
+                }
+
+                // Admin summary pills
+                const summaryStrip = document.getElementById('ft-admin-summary-strip');
+                if (summaryStrip) {
+                    const countsByAdmin = new Map();
+                    all.forEach(t => {
+                        const k = t.issuedBy || 'Unknown Admin';
+                        if (!countsByAdmin.has(k)) countsByAdmin.set(k, { issued: 0, used: 0 });
+                        const obj = countsByAdmin.get(k);
+                        obj.issued++;
+                        if (t.status === 'Used') obj.used++;
+                    });
+                    summaryStrip.innerHTML = Array.from(countsByAdmin.entries()).map(([adminName, c]) =>
+                        `<span class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-300 font-bold text-slate-800">${adminName}: <strong>${c.issued}</strong> Issued (${c.used} Used)</span>`
+                    ).join('');
+                }
+
+                // Table rows
+                const tbody = document.getElementById('ft-tokens-tbody');
+                if (tbody) {
+                    const filtered = getFilteredFoodTokens();
+                    if (!filtered.length) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-gray-500 py-4">এই ফিল্টারে কোনো ফুড টোকেন নেই।</td></tr>`;
+                    } else {
+                        tbody.innerHTML = filtered.slice().reverse().map(t => {
+                            const statusBadge = t.status === 'Used'
+                                ? `<span class="bg-blue-100 text-blue-800 text-[11px] font-extrabold px-2 py-0.5 rounded">Used</span>`
+                                : t.status === 'Void'
+                                    ? `<span class="bg-red-100 text-red-800 text-[11px] font-extrabold px-2 py-0.5 rounded">Void</span>`
+                                    : `<span class="bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2 py-0.5 rounded">Active</span>`;
+
+                            const actionHtml = t.status === 'Active'
+                                ? `<div class="flex flex-wrap gap-1">
+                                       <button type="button" class="btn-op-book text-xs py-1 px-2" data-ft-redeem="${t.code}">Mark Used</button>
+                                       <button type="button" class="btn-op-delete text-xs py-1 px-2" data-ft-void="${t.code}">Void</button>
+                                   </div>`
+                                : `<span class="text-[11px] text-gray-500 font-semibold">Locked</span>`;
+
+                            return `
+                                <tr>
+                                    <td class="font-black text-gray-900 select-all">${t.code}</td>
+                                    <td class="text-xs"><strong>${t.mealType}</strong><br><span class="text-gray-600">${t.eventLabel}</span><br><span class="text-[11px] text-gray-500">${t.validWindow}</span></td>
+                                    <td class="text-xs"><strong>${t.issuedBy}</strong><br><span class="text-gray-500">${t.issuedCounter || ''}</span><br><span class="text-[11px] text-gray-500">${t.issuedAt}</span></td>
+                                    <td class="text-xs">
+                                        ${t.status === 'Used'
+                                            ? `<span class="text-blue-800 font-bold">Used by ${t.redeemedBy || '-'}</span><br><span class="text-[11px] text-gray-500">${t.redeemedAt || ''}</span>`
+                                            : t.status === 'Void'
+                                                ? `<span class="text-red-800 font-bold">Void by ${t.voidedBy || '-'}</span><br><span class="text-[11px] text-gray-500">${t.voidedAt || ''}</span>`
+                                                : `<span class="text-gray-400">Not redeemed yet</span>`}
+                                    </td>
+                                    <td>${statusBadge}</td>
+                                    <td>${actionHtml}</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                // Read-only Audit Log
+                const auditBox = document.getElementById('ft-audit-log-box');
+                if (auditBox) {
+                    const logs = (state.foodAuditLogs || []).slice().reverse();
+                    auditBox.innerHTML = logs.length
+                        ? logs.map(l => `<div class="py-1 border-b border-gray-200 last:border-b-0"><span class="text-gray-500">[${l.at}]</span> <strong>${l.actor}</strong> — <span class="font-bold text-gray-800">${l.action}:</span> ${l.detail}</div>`).join('')
+                        : `<div class="text-gray-500">কোনো অডিট লগ নেই।</div>`;
+                }
             }
 
             // =================================================================
@@ -1924,7 +2581,6 @@
                         </div>
 
                         <div class="sold-ticket-3col text-[11.5px] leading-relaxed text-gray-800">
-                            <!-- Left Counter Copy -->
                             <div class="p-2.5 rounded border border-dashed border-gray-300 bg-gray-50/70">
                                 <div class="font-black text-gray-900 mb-1">Counter Copy</div>
                                 <div><strong>Name:</strong> ${passengerName}</div>
@@ -1945,7 +2601,6 @@
                                 <div><strong>Serial No:</strong> ${serialNo}</div>
                             </div>
 
-                            <!-- Center Passenger Ticket -->
                             <div class="p-3 rounded border border-gray-300 bg-white">
                                 <div class="flex items-start justify-between gap-2 pb-2 mb-2 border-b border-gray-200">
                                     <div>
@@ -1975,7 +2630,6 @@
                                 </div>
                             </div>
 
-                            <!-- Right Supervisor Copy -->
                             <div class="p-2.5 rounded border border-dashed border-gray-300 bg-gray-50/70">
                                 <div class="font-black text-gray-900 mb-1">Supervisor Copy</div>
                                 <div><strong>Name:</strong> ${passengerName}</div>
@@ -2012,6 +2666,7 @@
             }
 
             function openUserPortalShell() {
+                stopFoodQrCamera();
                 document.getElementById('portal-shell-admin').style.display = 'none';
                 document.getElementById('portal-shell-user').style.display = 'block';
                 state = loadCentralState();
@@ -2538,6 +3193,7 @@
 
             function handleLogout() {
                 try {
+                    stopFoodQrCamera();
                     currentStaff = null;
                     document.getElementById('op-workspace-view').style.display = 'none';
                     document.getElementById('header-active-session').style.display = 'none';
@@ -2548,13 +3204,16 @@
 
             function switchTab(tabId) {
                 try {
+                    if (tabId !== 'tab-food-tokens') {
+                        stopFoodQrCamera();
+                    }
                     const isSuper = currentStaff && currentStaff.role === 'super';
                     const restricted = ['tab-create-event', 'tab-challan-hub', 'tab-admins'];
                     if (restricted.includes(tabId) && !isSuper) {
                         return toast('শুধুমাত্র সুপার অ্যাডমিন এই ট্যাব ব্যবহার করতে পারবেন।', true);
                     }
 
-                    ['tab-trips', 'tab-approvals', 'tab-payment-cfg', 'tab-create-event', 'tab-challan-hub', 'tab-admins'].forEach(id => {
+                    ['tab-trips', 'tab-food-tokens', 'tab-approvals', 'tab-payment-cfg', 'tab-create-event', 'tab-challan-hub', 'tab-admins'].forEach(id => {
                         const sec = document.getElementById(id);
                         if (sec) sec.style.display = id === tabId ? 'block' : 'none';
                     });
@@ -2563,6 +3222,7 @@
                         btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
                     });
 
+                    if (tabId === 'tab-food-tokens') renderFoodTokensWorkspace();
                     if (tabId === 'tab-payment-cfg') loadPaymentConfigFields();
                     if (tabId === 'tab-create-event') renderManageEventsTable();
                     if (tabId === 'tab-challan-hub') renderChallanHub();
@@ -2692,6 +3352,7 @@
                     }
 
                     renderApprovalsTable();
+                    renderFoodTokensWorkspace();
                     if (isSuper) renderManageEventsTable();
                 } catch (_) {
                     toast('ড্যাশবোর্ড রেন্ডারে সমস্যা হয়েছে।', true);
@@ -3354,6 +4015,21 @@
                         renderWorkspace();
                     });
 
+                    // Food Token Listeners
+                    document.getElementById('ft-generate-form').addEventListener('submit', handleGenerateFoodTokens);
+                    document.getElementById('ft-verify-form').addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        const inp = document.getElementById('ft-verify-code');
+                        redeemFoodTokenByCode(inp ? inp.value : '');
+                    });
+                    document.getElementById('btn-ft-cam-start').addEventListener('click', startFoodQrCamera);
+                    document.getElementById('btn-ft-cam-stop').addEventListener('click', stopFoodQrCamera);
+                    document.getElementById('btn-ft-print-batch').addEventListener('click', openFoodTokenPrintSheetModal);
+                    document.getElementById('btn-ft-export-csv').addEventListener('click', exportFoodTokensCsv);
+                    ['ft-filter-admin', 'ft-filter-meal', 'ft-filter-status'].forEach(id => {
+                        document.getElementById(id).addEventListener('change', renderFoodTokensWorkspace);
+                    });
+
                     document.getElementById('cfg-bkash-on').addEventListener('change', function () {
                         document.getElementById('cfg-bkash-status-txt').textContent = this.checked ? 'ON' : 'OFF';
                     });
@@ -3378,7 +4054,6 @@
                         toast('সিট ম্যাপ রিফ্রেশ হয়েছে।');
                     });
 
-                    // Handle both Available seat selection AND Sold/Reserved seat inspection for Admins
                     document.getElementById('op-seat-grid-2x2').addEventListener('click', function (e) {
                         const inspectTile = e.target.closest('[data-inspect-seat]');
                         if (inspectTile) {
@@ -3424,6 +4099,17 @@
                     });
 
                     document.addEventListener('click', function (e) {
+                        const ftRedeemBtn = e.target.closest('[data-ft-redeem]');
+                        if (ftRedeemBtn) {
+                            redeemFoodTokenByCode(ftRedeemBtn.getAttribute('data-ft-redeem'));
+                            return;
+                        }
+                        const ftVoidBtn = e.target.closest('[data-ft-void]');
+                        if (ftVoidBtn) {
+                            voidFoodTokenByCode(ftVoidBtn.getAttribute('data-ft-void'));
+                            return;
+                        }
+
                         const uBookBtn = e.target.closest('[data-open-ubm]');
                         if (uBookBtn) {
                             openUserBookingModal(Number(uBookBtn.getAttribute('data-open-ubm')));
