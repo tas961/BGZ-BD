@@ -57,8 +57,8 @@
         }
 
         .bgz-crest-box {
-            width: 44px;
-            height: 34px;
+            width: 40px;
+            height: 32px;
             border-radius: 8px;
             background: #ffffff;
             border: 1.5px solid #fecaca;
@@ -70,18 +70,19 @@
         }
 
         .bgz-drawer-trigger {
-            width: 42px;
-            height: 42px;
+            width: 38px;
+            height: 38px;
             border-radius: 10px;
             border: 1px solid #cbd5e1;
             background: #ffffff;
             color: var(--bgz-ink);
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .drawer-backdrop {
@@ -177,7 +178,7 @@
         }
 
         .section-nav-btn {
-            padding: 8px 13px;
+            padding: 7px 11px;
             border-radius: 8px;
             border: 1px solid #cbd5e1;
             background: #ffffff;
@@ -187,7 +188,8 @@
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
+            white-space: nowrap;
         }
 
         .section-nav-btn.active {
@@ -394,19 +396,19 @@
 
     <div id="portal-shell-user">
         <header class="bgz-header">
-            <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-                <div id="header-brand-home" class="inline-flex items-center gap-2.5 cursor-pointer">
+            <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+                <div id="header-brand-home" class="inline-flex items-center gap-2 cursor-pointer shrink-0">
                     <div class="bgz-crest-box">
                         <svg viewBox="0 0 210 155" class="w-full h-full"><use href="#bgz-emblem-svg"/></svg>
                     </div>
-                    <div>
-                        <span class="text-xl font-black tracking-tight text-green-600">bgz</span>
-                        <span class="text-xs sm:text-sm font-extrabold text-slate-800 ml-1">Buses of Gabtoli Zone</span>
+                    <div class="leading-tight">
+                        <span class="text-lg sm:text-xl font-black tracking-tight text-green-600">bgz</span>
+                        <span class="hidden sm:inline text-sm font-extrabold text-slate-800 ml-1">Buses of Gabtoli Zone</span>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-1.5 sm:gap-2">
-                    <span id="live-sync-status" class="text-[11px] font-bold px-2 py-1 rounded bg-slate-100 text-slate-700">Syncing...</span>
+                    <span id="live-sync-status" class="text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded bg-slate-100 text-slate-700 whitespace-nowrap">Syncing...</span>
                     <button type="button" id="header-mailbox-btn" class="section-nav-btn">
                         <span>✉️</span>
                         <span class="hidden sm:inline">মেইল বক্স</span>
@@ -414,7 +416,8 @@
                     </button>
                     <button type="button" id="btn-switch-to-admin" class="section-nav-btn">
                         <span>🔐</span>
-                        <span>Admin Login</span>
+                        <span class="hidden sm:inline">Admin Login</span>
+                        <span class="sm:hidden">Admin</span>
                     </button>
                     <button type="button" id="drawer-open-btn" class="bgz-drawer-trigger" aria-label="মেনু খুলুন">☰</button>
                 </div>
@@ -945,8 +948,8 @@
                 if (!el) return;
                 el.textContent = text;
                 el.className = ok
-                    ? 'text-[11px] font-bold px-2 py-1 rounded bg-emerald-100 text-emerald-800'
-                    : 'text-[11px] font-bold px-2 py-1 rounded bg-amber-100 text-amber-800';
+                    ? 'text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded bg-emerald-100 text-emerald-800 whitespace-nowrap'
+                    : 'text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded bg-amber-100 text-amber-800 whitespace-nowrap';
             }
 
             function digitsOnly(v) { return String(v || '').replace(/\D/g, ''); }
@@ -1022,10 +1025,9 @@
                             renderUserPortalAll();
                             if (currentStaff) renderWorkspace();
                         }
-                        setSyncBadge('Live Synced', true);
-                    } else {
-                        setSyncBadge('Local Only', false);
                     }
+                    // API রেসপন্স সফল হলেই (state: null হলেও) Live Synced দেখাবে
+                    setSyncBadge('Live Synced', true);
                 } catch (_) {
                     setSyncBadge('Local Only', false);
                 } finally {
